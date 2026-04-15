@@ -1,0 +1,19 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  proxy:
+    build: .
+    # Bind to loopback only — proxy is local dev only (security: F1)
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file: .env
+    environment:
+      # On Windows/Mac, containers reach the host via host.docker.internal, not localhost
+      - OLLAMA_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - redis
